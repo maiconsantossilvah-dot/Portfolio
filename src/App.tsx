@@ -1,11 +1,17 @@
 import { lazy, Suspense } from "react";
-import { createHashRouter, Link, RouterProvider } from "react-router-dom";
+import {
+  createHashRouter,
+  Link,
+  Navigate,
+  RouterProvider,
+} from "react-router-dom";
 import { SiteProvider } from "./hooks/SiteContext";
 import { Loading, ToastProvider } from "./components/ui";
 const PublicLayout = lazy(() => import("./components/public/Layout"));
 const Home = lazy(() => import("./pages/Home"));
 const Projects = lazy(() => import("./pages/Projects"));
-const LiveProjects = lazy(() => import("./pages/LiveProjects"));
+const Demonstrations = lazy(() => import("./pages/Demonstrations"));
+const Demonstration = lazy(() => import("./pages/Demonstration"));
 const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 const AdminLayout = lazy(() => import("./components/admin/Layout"));
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
@@ -35,7 +41,12 @@ const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: "projetos", element: <Projects /> },
-      { path: "conteudos-navegaveis", element: <LiveProjects /> },
+      { path: "demonstracoes", element: <Demonstrations /> },
+      { path: "demonstracoes/:slug", element: <Demonstration /> },
+      {
+        path: "conteudos-navegaveis",
+        element: <Navigate replace to="/demonstracoes" />,
+      },
       { path: "projetos/:slug", element: <CaseStudy /> },
       {
         path: "*",

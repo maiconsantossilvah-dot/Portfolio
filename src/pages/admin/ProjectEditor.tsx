@@ -471,7 +471,7 @@ export default function ProjectEditor() {
               {project.blocks.some(isLiveHtmlBlock) && (
                 <p className="small muted">
                   Com o destaque ativo, o projeto publicado aparece na seção
-                  Conteúdos navegáveis da home.
+                  Demonstrações em destaque da página inicial.
                 </p>
               )}
               <Field label="Ordem de exibição">

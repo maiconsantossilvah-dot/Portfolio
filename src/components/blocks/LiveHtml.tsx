@@ -1,65 +1,62 @@
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { Monitor, Smartphone } from "lucide-react";
+import { useAsync } from "../../hooks/useAsync";
+import { Loading } from "../ui";
 
 export default function LiveHtml({
   html,
   title,
   preview = false,
+  standalone = false,
 }: {
   html: string;
   title: string;
   preview?: boolean;
+  standalone?: boolean;
 }) {
   const id = useId();
-  const [document, setDocument] = useState<{
-    html: string;
-    srcDoc: string;
-    allowAutoplay: boolean;
-  } | null>(null);
+  const [openedHtml, setOpenedHtml] = useState<string | null>(null);
   const [mode, setMode] = useState<"wide" | "mobile">("wide");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const needsUpdate = document !== null && document.html !== html;
+  const source = standalone ? html : openedHtml;
+  const load = useCallback(async () => {
+    if (source === null) return null;
+    const { makeLiveHtmlDocument } = await import("../../lib/liveHtml");
+    return { source, ...makeLiveHtmlDocument(source) };
+  }, [source]);
+  const { data, loading, error, reload } = useAsync(load, null);
+  const document = data && data.source === source ? data : null;
+  const pending = source !== null && (loading || (!document && !error));
+  const needsUpdate = openedHtml !== null && openedHtml !== html;
 
-  async function toggle() {
-    setError(false);
-    if (document && !needsUpdate) {
-      setDocument(null);
-      return;
-    }
-    setLoading(true);
-    try {
-      const { makeLiveHtmlDocument } = await import("../../lib/liveHtml");
-      setDocument({ html, ...makeLiveHtmlDocument(html) });
-    } catch {
-      setDocument(null);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
+  function toggle() {
+    if (document && !needsUpdate) setOpenedHtml(null);
+    else if (openedHtml === html) reload();
+    else setOpenedHtml(html);
   }
 
   return (
     <div className="live-html">
       <div className="live-html-toolbar">
-        <button
-          className={`button ${document ? "secondary" : "primary"}`}
-          type="button"
-          aria-expanded={document !== null}
-          aria-controls={id}
-          disabled={loading || !html.trim()}
-          onClick={() => void toggle()}
-        >
-          {loading
-            ? "Carregando…"
-            : needsUpdate
-              ? "Atualizar prévia"
-              : document
-                ? "Fechar conteúdo"
-                : preview
-                  ? "Conferir HTML"
-                  : "Abrir conteúdo ao vivo"}
-        </button>
+        {!standalone && (
+          <button
+            className={`button ${document ? "secondary" : "primary"}`}
+            type="button"
+            aria-expanded={document !== null}
+            aria-controls={id}
+            disabled={pending || !html.trim()}
+            onClick={toggle}
+          >
+            {pending
+              ? "Carregando…"
+              : needsUpdate
+                ? "Atualizar prévia"
+                : document
+                  ? "Fechar conteúdo"
+                  : preview
+                    ? "Conferir HTML"
+                    : "Abrir demonstração"}
+          </button>
+        )}
         {document && (
           <div
             className="segmented live-html-modes"
@@ -83,7 +80,8 @@ export default function LiveHtml({
           </div>
         )}
       </div>
-      {error && (
+      {standalone && pending && <Loading label="Carregando demonstração…" />}
+      {source !== null && !pending && Boolean(error) && (
         <p className="notice error" role="alert">
           {preview
             ? "Não foi possível abrir a prévia. Confira se o HTML tem conteúdo visível."

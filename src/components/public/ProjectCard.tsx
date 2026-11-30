@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import type { PublicProject } from "../../repositories/publicProjects";
 import { useSite } from "../../hooks/SiteContext";
-import { MediaImage } from "../MediaImage";
+import { ProjectCover } from "./ProjectCover";
 export function ProjectCard({
   project,
   lead = false,
@@ -19,29 +19,12 @@ export function ProjectCard({
     >
       {(project.cover_media_id || cover) && (
         <div className="project-cover">
-          {cover ? (
-            <img
-              src={cover.src}
-              alt=""
-              width={cover.width}
-              height={cover.height}
-              loading={lead ? "eager" : "lazy"}
-              decoding="async"
-            />
-          ) : (
-            project.cover_media_id && (
-              <MediaImage
-                id={project.cover_media_id}
-                thumbnail={!lead}
-                eager={lead}
-              />
-            )
-          )}
+          <ProjectCover project={project} eager={lead} />
         </div>
       )}
       <div className="project-caption">
         <div className="project-categories">
-          {project.hasLiveContent && <span>Ao vivo</span>}
+          {project.hasLiveContent && <span>Demonstração</span>}
           {project.sample && <span>{project.sample.category}</span>}
           {data.categories
             .filter((c) => project.category_ids.includes(c.id))

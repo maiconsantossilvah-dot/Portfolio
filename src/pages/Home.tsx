@@ -8,6 +8,7 @@ import { safeUrl } from "../lib/validation";
 import { listPublicProjects } from "../repositories/publicProjects";
 import { Empty, ErrorState, Loading } from "../components/ui";
 import ProjectShowcase from "../components/public/ProjectShowcase";
+import DemonstrationGrid from "../components/public/DemonstrationGrid";
 import { MediaImage } from "../components/MediaImage";
 
 export default function Home() {
@@ -78,13 +79,13 @@ export default function Home() {
             aria-labelledby="featured-live-title"
           >
             <div className="work-heading">
-              <h2 id="featured-live-title">Conteúdos navegáveis em destaque</h2>
-              <Link className="editorial-link" to="/conteudos-navegaveis">
-                Todos os conteúdos navegáveis{" "}
+              <h2 id="featured-live-title">Demonstrações em destaque</h2>
+              <Link className="editorial-link" to="/demonstracoes">
+                Todas as demonstrações{" "}
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <ProjectShowcase projects={featuredLive} />
+            <DemonstrationGrid projects={featuredLive} />
           </section>
         )}
       </>

@@ -253,7 +253,7 @@ function RenderBlock({ block }: { block: Block }) {
     case "code":
       if (isLiveHtmlBlock(block))
         return (
-          <LiveHtml html={c.html ?? ""} title={c.title || "Conteúdo ao vivo"} />
+          <LiveHtml html={c.html ?? ""} title={c.title || "Demonstração"} />
         );
       return (
         <figure className="code-block">
@@ -308,9 +308,7 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
             {b.content.title && b.block_type !== "metric" && (
               <h2>{b.content.title}</h2>
             )}
-            {isLiveHtmlBlock(b) && !b.content.title && (
-              <h2>Conteúdo ao vivo</h2>
-            )}
+            {isLiveHtmlBlock(b) && !b.content.title && <h2>Demonstração</h2>}
             <RenderBlock block={b} />
           </section>
         ))}

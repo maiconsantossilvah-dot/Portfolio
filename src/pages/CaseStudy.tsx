@@ -74,7 +74,7 @@ export function CaseContent({
               });
             }}
           >
-            <ArrowDown size={16} aria-hidden="true" /> Ver conteúdo ao vivo
+            <ArrowDown size={16} aria-hidden="true" /> Ir para a demonstração
           </button>
         )}
         <div className="tags">
