@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blockTypes } from "../types/content";
+import { blockTypes, isLiveHtmlBlock, liveHtmlLimit } from "../types/content";
 
 export function safeUrl(value: string, contact = false): string | undefined {
   if (
@@ -41,6 +41,10 @@ export const contentSchema = z
   .object({
     title: text.optional(),
     text: text.optional(),
+    html: z
+      .string()
+      .max(liveHtmlLimit, "O HTML pode ter até 250 mil caracteres.")
+      .optional(),
     url: optionalUrl.optional(),
     label: text.optional(),
     after_label: text.optional(),
@@ -62,12 +66,20 @@ export const contentSchema = z
     language: z.string().max(40).optional(),
   })
   .strict();
-export const blockSchema = z.object({
-  id,
-  block_type: z.enum(blockTypes),
-  content: contentSchema,
-  sort_order: z.number().int().min(0),
-});
+export const blockSchema = z
+  .object({
+    id,
+    block_type: z.enum(blockTypes),
+    content: contentSchema,
+    sort_order: z.number().int().min(0),
+  })
+  .refine(
+    (block) => block.content.html === undefined || isLiveHtmlBlock(block),
+    {
+      path: ["content", "html"],
+      message: "Cole HTML no bloco Conteúdo ao vivo.",
+    },
+  );
 export const projectSchema = z
   .object({
     id,
@@ -129,6 +141,12 @@ export const projectSchema = z
         });
       p.blocks.forEach((b, i) => {
         const media = b.content.media_ids || [];
+        if (isLiveHtmlBlock(b) && !b.content.html?.trim())
+          ctx.addIssue({
+            code: "custom",
+            path: ["blocks", i, "content", "html"],
+            message: `Cole o HTML no bloco ${i + 1} ou remova o bloco antes de publicar.`,
+          });
         if (
           ["image", "gallery", "image_grid", "banner"].includes(b.block_type) &&
           !media.length

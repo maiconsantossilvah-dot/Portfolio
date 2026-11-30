@@ -7,7 +7,7 @@ import { useAsync } from "../hooks/useAsync";
 import { safeUrl } from "../lib/validation";
 import { listPublicProjects } from "../repositories/publicProjects";
 import { Empty, ErrorState, Loading } from "../components/ui";
-import { ProjectCard } from "../components/public/ProjectCard";
+import ProjectShowcase from "../components/public/ProjectShowcase";
 import { MediaImage } from "../components/MediaImage";
 
 export default function Home() {
@@ -40,39 +40,54 @@ export default function Home() {
   const primaryContact = contacts[0];
   const services = data.services.filter((service) => service.active);
   const featured = projects.data.filter((project) => project.featured);
-  const [lead, ...otherFeatured] = featured;
+  const featuredWork = featured.filter((project) => !project.hasLiveContent);
+  const featuredLive = featured.filter((project) => project.hasLiveContent);
   const sections = {
     projects: (
-      <section
-        id="projects"
-        className="section projects-section container"
-        aria-labelledby="selected-work"
-      >
-        <div className="work-heading">
-          <h2 id="selected-work">Trabalhos selecionados</h2>
-          <Link className="editorial-link" to="/projetos">
-            Todos os projetos <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-        {projects.loading ? (
-          <Loading />
-        ) : projects.error ? (
-          <ErrorState error={projects.error} retry={projects.reload} />
-        ) : lead ? (
-          <>
-            <ProjectCard project={lead} lead />
-            {otherFeatured.length > 0 && (
-              <div className="project-grid featured-grid">
-                {otherFeatured.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-              </div>
+      <>
+        {(featuredWork.length > 0 ||
+          !featuredLive.length ||
+          projects.loading ||
+          !!projects.error) && (
+          <section
+            id="projects"
+            className="section projects-section container"
+            aria-labelledby="selected-work"
+          >
+            <div className="work-heading">
+              <h2 id="selected-work">Trabalhos selecionados</h2>
+              <Link className="editorial-link" to="/projetos">
+                Todos os projetos <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            {projects.loading ? (
+              <Loading />
+            ) : projects.error ? (
+              <ErrorState error={projects.error} retry={projects.reload} />
+            ) : featuredWork.length ? (
+              <ProjectShowcase projects={featuredWork} />
+            ) : (
+              <p className="work-empty">Novos estudos de caso em breve.</p>
             )}
-          </>
-        ) : (
-          <p className="work-empty">Novos estudos de caso em breve.</p>
+          </section>
         )}
-      </section>
+        {!projects.loading && !projects.error && featuredLive.length > 0 && (
+          <section
+            id="navegaveis"
+            className="section projects-section container"
+            aria-labelledby="featured-live-title"
+          >
+            <div className="work-heading">
+              <h2 id="featured-live-title">Conteúdos navegáveis em destaque</h2>
+              <Link className="editorial-link" to="/conteudos-navegaveis">
+                Todos os conteúdos navegáveis{" "}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <ProjectShowcase projects={featuredLive} />
+          </section>
+        )}
+      </>
     ),
     services: (
       <section

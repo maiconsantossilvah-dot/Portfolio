@@ -10,7 +10,7 @@ import {
 import { useSite } from "../../hooks/SiteContext";
 import { userError } from "../../lib/supabase";
 import { projectSchema, slugify } from "../../lib/validation";
-import type { Project } from "../../types/content";
+import { isLiveHtmlBlock, type Project } from "../../types/content";
 import { statusLabels } from "../../config/defaults";
 import {
   Empty,
@@ -468,6 +468,12 @@ export default function ProjectEditor() {
                 />
                 Destacar na página inicial
               </label>
+              {project.blocks.some(isLiveHtmlBlock) && (
+                <p className="small muted">
+                  Com o destaque ativo, o projeto publicado aparece na seção
+                  Conteúdos navegáveis da home.
+                </p>
+              )}
               <Field label="Ordem de exibição">
                 <input
                   type="number"

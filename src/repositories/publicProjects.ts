@@ -11,6 +11,7 @@ type CaseCapture = {
 };
 
 export type PublicProject = Project & {
+  hasLiveContent?: boolean;
   sample?: {
     category: string;
     cover: CaseCapture;

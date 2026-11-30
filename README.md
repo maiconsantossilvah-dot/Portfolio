@@ -112,14 +112,16 @@ Publicar exige título, slug exclusivo, resumo, capa e categoria, além de image
 
 ## Blocos e PDPs
 
-Há 22 tipos: título, subtítulo, parágrafo, texto formatado, imagem, galeria, grid, comparação, banner, vídeo, demonstração externa, características, tecnologias, especificações, FAQ, processo, código, link, resultado opcional, separador, espaçamento e PDP desktop/mobile.
+O editor oferece título, subtítulo, parágrafo, texto formatado, imagem, galeria, grid, comparação, banner, vídeo, demonstração externa, características, tecnologias, especificações, FAQ, processo, código, link, resultado opcional, separador, espaçamento, PDP desktop/mobile e conteúdo ao vivo em HTML.
 
 - Texto formatado aceita `**negrito**` e `[texto](https://destino)`. HTML é exibido como texto; não é injetado no DOM.
 - Vídeo aceita URL HTTPS direta de MP4/WebM. O vídeo não é enviado à biblioteca de imagens. Para plataformas externas, use demonstração ou link.
 - PDP permite conjuntos desktop e mobile e alternância quando ambos existem. A área de rolagem preserva imagens longas; selecionar uma imagem abre zoom, navegação por teclado e tela cheia quando disponível no navegador.
+- Para **Conteúdo ao vivo (HTML)**, cole o documento ou fragmento no editor e use **Conferir HTML**. Use CSS em `<style>` ou no atributo `style` e URLs públicas HTTPS para imagens e vídeos. Abas baseadas em CSS e detalhes expansíveis funcionam quando o trecho inclui seus estilos. Scripts, formulários, folhas de estilos externas e elementos incorporados são removidos ou bloqueados. Use **Demonstração externa** para oferecer um link a uma página que depende de JavaScript.
+- A página **Ao vivo** lista apenas projetos publicados com conteúdo HTML. Marcar **Destacar na página inicial** coloca o projeto em **Conteúdos navegáveis em destaque** na home, quando a seção Projetos está visível. O visitante abre o projeto e escolhe **Abrir conteúdo ao vivo** para navegar pela página dentro do portfólio.
 - Comparadores usam controle nativo acessível por mouse, toque e teclado. As imagens mantêm suas proporções com `object-fit: contain`; use imagens com enquadramento e dimensões equivalentes para uma comparação alinhada.
 - Demonstrações usam iframe `sandbox=""`, origem opaca e `referrerpolicy="no-referrer"`, sem scripts, formulários ou navegação de topo. O visitante escolhe carregar a prévia. Há sempre um link para outra aba. A aplicação não testa nem contorna CSP/X-Frame-Options do destino. Demos que precisam de JavaScript devem ser abertas externamente.
-- Não existe upload de HTML, SVG arbitrário ou executáveis. Código nos estudos de caso é somente texto.
+- O bloco **Código** continua exibindo a fonte como texto. O bloco **Conteúdo ao vivo** usa um iframe isolado com HTML filtrado e recursos limitados.
 
 Nenhuma imagem, página ou código corporativo é copiado automaticamente. Cadastre trabalhos profissionais manualmente após verificar a autorização. Não registre segredos de APIs, prompts internos, documentos privados, resultados inventados ou dados de clientes.
 

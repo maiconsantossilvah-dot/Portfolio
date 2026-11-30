@@ -41,6 +41,7 @@ export function ProjectCard({
       )}
       <div className="project-caption">
         <div className="project-categories">
+          {project.hasLiveContent && <span>Ao vivo</span>}
           {project.sample && <span>{project.sample.category}</span>}
           {data.categories
             .filter((c) => project.category_ids.includes(c.id))

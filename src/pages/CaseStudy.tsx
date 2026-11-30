@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ExternalLink } from "lucide-react";
+import { ArrowDown, ExternalLink } from "lucide-react";
 import {
   getPublicProject,
   type PublicProject,
@@ -12,6 +12,7 @@ import { safeUrl } from "../lib/validation";
 import { Empty, ErrorState, Loading } from "../components/ui";
 import { MediaImage } from "../components/MediaImage";
 import BlockRenderer, { SafeEmbed } from "../components/blocks/BlockRenderer";
+import { isLiveHtmlBlock } from "../types/content";
 export function CaseContent({
   project,
   preview = false,
@@ -21,6 +22,9 @@ export function CaseContent({
 }) {
   const { data } = useSite();
   const sample = project.sample;
+  const firstLiveBlock = [...project.blocks]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .find((block) => isLiveHtmlBlock(block) && block.content.html?.trim());
   const facts = [
     ["Produto", project.product_name],
     ["Marca", project.brand_name],
@@ -54,6 +58,25 @@ export function CaseContent({
         </p>
         <h1>{project.title}</h1>
         {project.excerpt && <p className="case-excerpt">{project.excerpt}</p>}
+        {firstLiveBlock && (
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => {
+              const block = document.getElementById(
+                `conteudo-${firstLiveBlock.id}`,
+              );
+              block?.focus({ preventScroll: true });
+              block?.scrollIntoView({
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "instant"
+                  : "smooth",
+              });
+            }}
+          >
+            <ArrowDown size={16} aria-hidden="true" /> Ver conteúdo ao vivo
+          </button>
+        )}
         <div className="tags">
           {data.technologies
             .filter((t) => project.technology_ids.includes(t.id))

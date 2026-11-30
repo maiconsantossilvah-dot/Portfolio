@@ -5,6 +5,7 @@ import { Loading, ToastProvider } from "./components/ui";
 const PublicLayout = lazy(() => import("./components/public/Layout"));
 const Home = lazy(() => import("./pages/Home"));
 const Projects = lazy(() => import("./pages/Projects"));
+const LiveProjects = lazy(() => import("./pages/LiveProjects"));
 const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 const AdminLayout = lazy(() => import("./components/admin/Layout"));
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
@@ -34,6 +35,7 @@ const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: "projetos", element: <Projects /> },
+      { path: "conteudos-navegaveis", element: <LiveProjects /> },
       { path: "projetos/:slug", element: <CaseStudy /> },
       {
         path: "*",

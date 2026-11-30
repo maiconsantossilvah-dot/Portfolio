@@ -42,6 +42,7 @@ type RawProject = Omit<
 > & {
   project_categories: { category_id: string }[];
   project_technologies: { technology_id: string }[];
+  live_blocks?: { id: string }[];
 };
 export async function getSiteData(): Promise<SiteData> {
   const client = db();
@@ -61,22 +62,31 @@ export async function getSiteData(): Promise<SiteData> {
     services: check(services) as Service[],
   };
 }
-export async function listProjects(admin = false): Promise<Project[]> {
+export async function listProjects(
+  admin = false,
+): Promise<(Project & { hasLiveContent: boolean })[]> {
+  const fields =
+    "*, project_categories(category_id), project_technologies(technology_id)";
   const rows = await pagedRows<RawProject>((start, end) => {
     let query = db()
       .from("projects")
-      .select(
-        "*, project_categories(category_id), project_technologies(technology_id)",
-      )
+      .select(admin ? fields : `${fields}, live_blocks:project_blocks(id)`)
       .order("sort_order")
       .order("created_at", { ascending: false })
       .order("id")
       .range(start, end);
-    if (!admin) query = query.eq("status", "published");
+    if (!admin)
+      query = query
+        .eq("status", "published")
+        .eq("live_blocks.block_type", "code")
+        .not("live_blocks.content->>html", "is", null)
+        .neq("live_blocks.content->>html", "")
+        .limit(1, { referencedTable: "live_blocks" });
     return query;
   });
   return rows.map((row) => ({
     ...row,
+    hasLiveContent: !!row.live_blocks?.length,
     blocks: [],
     category_ids: row.project_categories.map(
       (x: { category_id: string }) => x.category_id,

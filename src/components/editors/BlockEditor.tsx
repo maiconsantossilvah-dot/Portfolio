@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import {
   blockTypes,
+  isLiveHtmlBlock,
+  liveHtmlLimit,
   type Block,
   type BlockContent,
   type BlockType,
@@ -17,6 +19,7 @@ import { blockLabels } from "../../config/defaults";
 import { moveItem } from "../../lib/validation";
 import { Field } from "../ui";
 import MediaPicker from "../admin/MediaPicker";
+import LiveHtml from "../blocks/LiveHtml";
 const mediaTypes = ["image", "gallery", "image_grid", "comparison", "banner"];
 const listTypes = ["features", "technologies", "specs", "faq", "process"];
 export default function BlockEditor({
@@ -26,7 +29,7 @@ export default function BlockEditor({
   blocks: Block[];
   onChange: (blocks: Block[]) => void;
 }) {
-  const [type, setType] = useState<BlockType>("paragraph");
+  const [type, setType] = useState<BlockType | "live_html">("paragraph");
   const [drag, setDrag] = useState<number | null>(null);
   const apply = (next: Block[]) =>
     onChange(next.map((b, i) => ({ ...b, sort_order: i })));
@@ -72,7 +75,11 @@ export default function BlockEditor({
             >
               <GripVertical size={18} />
             </span>
-            <strong>{blockLabels[b.block_type]}</strong>
+            <strong>
+              {isLiveHtmlBlock(b)
+                ? "Conteúdo ao vivo (HTML)"
+                : blockLabels[b.block_type]}
+            </strong>
             <div>
               <button
                 type="button"
@@ -128,34 +135,57 @@ export default function BlockEditor({
                 />
               </Field>
             )}
-            {[
-              "heading",
-              "subheading",
-              "paragraph",
-              "rich_text",
-              "code",
-              "metric",
-            ].includes(b.block_type) && (
-              <Field
-                label={
-                  b.block_type === "code"
-                    ? "Código (exibido como texto, nunca executado)"
-                    : "Texto"
-                }
-                hint={
-                  b.block_type === "rich_text"
-                    ? "Use **negrito** e [texto](https://…). HTML é exibido como texto."
-                    : undefined
-                }
-              >
-                <textarea
-                  rows={b.block_type === "code" ? 8 : 4}
-                  value={b.content.text || ""}
-                  onChange={(e) => update(i, { text: e.target.value })}
+            {!isLiveHtmlBlock(b) &&
+              [
+                "heading",
+                "subheading",
+                "paragraph",
+                "rich_text",
+                "code",
+                "metric",
+              ].includes(b.block_type) && (
+                <Field
+                  label={
+                    b.block_type === "code"
+                      ? "Código (exibido como texto, nunca executado)"
+                      : "Texto"
+                  }
+                  hint={
+                    b.block_type === "rich_text"
+                      ? "Use **negrito** e [texto](https://…). HTML é exibido como texto."
+                      : undefined
+                  }
+                >
+                  <textarea
+                    rows={b.block_type === "code" ? 8 : 4}
+                    value={b.content.text || ""}
+                    onChange={(e) => update(i, { text: e.target.value })}
+                  />
+                </Field>
+              )}
+            {isLiveHtmlBlock(b) && (
+              <>
+                <Field
+                  label="HTML do conteúdo"
+                  hint="Cole o HTML completo ou um trecho com CSS em <style>. Para imagens e vídeos, use URLs públicas HTTPS."
+                >
+                  <textarea
+                    rows={12}
+                    className="draft-paste-text"
+                    spellCheck={false}
+                    maxLength={liveHtmlLimit}
+                    value={b.content.html ?? ""}
+                    onChange={(e) => update(i, { html: e.target.value })}
+                  />
+                </Field>
+                <LiveHtml
+                  html={b.content.html ?? ""}
+                  title={b.content.title || "Prévia do HTML"}
+                  preview
                 />
-              </Field>
+              </>
             )}
-            {b.block_type === "code" && (
+            {b.block_type === "code" && !isLiveHtmlBlock(b) && (
               <Field label="Linguagem">
                 <input
                   value={b.content.language || ""}
@@ -423,13 +453,14 @@ export default function BlockEditor({
         <select
           id="block-type"
           value={type}
-          onChange={(e) => setType(e.target.value as BlockType)}
+          onChange={(e) => setType(e.target.value as BlockType | "live_html")}
         >
           {blockTypes.map((t) => (
             <option key={t} value={t}>
               {blockLabels[t]}
             </option>
           ))}
+          <option value="live_html">Conteúdo ao vivo (HTML)</option>
         </select>
         <button
           type="button"
@@ -439,8 +470,9 @@ export default function BlockEditor({
               ...blocks,
               {
                 id: crypto.randomUUID(),
-                block_type: type,
-                content: {},
+                block_type: type === "live_html" ? "code" : type,
+                content:
+                  type === "live_html" ? { html: "", width: "wide" } : {},
                 sort_order: blocks.length,
               },
             ])

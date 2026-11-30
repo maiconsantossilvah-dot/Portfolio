@@ -1313,6 +1313,47 @@ fieldset {
   margin-bottom: 20px;
   background: #fff;
 }
+.live-html-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.live-html-modes {
+  flex-wrap: wrap;
+}
+.live-html-hint {
+  margin: 14px 0 8px;
+}
+.live-html-frame {
+  display: block;
+  width: 100%;
+  height: min(76vh, 860px);
+  min-height: 340px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.live-html-frame.live-html-mobile {
+  width: min(100%, 390px);
+}
+.live-html > .notice {
+  margin-top: 14px;
+}
+.editor-block .live-html {
+  margin-top: 14px;
+}
+.catalog.live-catalog h1 {
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  overflow-wrap: anywhere;
+}
+.live-catalog-section + .live-catalog-section {
+  margin-top: 68px;
+}
+.live-catalog-section > h2 {
+  margin-bottom: 26px;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
 .embed-actions {
   display: flex;
   gap: 12px;

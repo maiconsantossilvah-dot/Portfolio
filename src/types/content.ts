@@ -27,6 +27,7 @@ export type BlockType = (typeof blockTypes)[number];
 export type BlockContent = {
   title?: string;
   text?: string;
+  html?: string;
   url?: string;
   label?: string;
   after_label?: string;
@@ -48,6 +49,11 @@ export type Block = {
   content: BlockContent;
   sort_order: number;
 };
+export const liveHtmlLimit = 250_000;
+
+export function isLiveHtmlBlock(block: Block) {
+  return block.block_type === "code" && block.content.html !== undefined;
+}
 export type Category = {
   id: string;
   name: string;

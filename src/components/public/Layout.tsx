@@ -47,6 +47,7 @@ export default function PublicLayout() {
               Início
             </NavLink>
             <NavLink to="/projetos">Projetos</NavLink>
+            <NavLink to="/conteudos-navegaveis">Ao vivo</NavLink>
             {visible("services") && <Link to="/?sec=services">Serviços</Link>}
             {visible("about") && <Link to="/?sec=about">Sobre</Link>}
             {visible("contact") && <Link to="/?sec=contact">Contato</Link>}

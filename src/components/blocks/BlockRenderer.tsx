@@ -1,9 +1,10 @@
 import { Fragment, useState } from "react";
 import { ExternalLink, Monitor, Smartphone } from "lucide-react";
-import type { Block } from "../../types/content";
+import { isLiveHtmlBlock, type Block } from "../../types/content";
 import { safeUrl } from "../../lib/validation";
 import { Gallery } from "./ImageViewer";
 import Comparison from "./Comparison";
+import LiveHtml from "./LiveHtml";
 export function FormattedText({ text }: { text: string }) {
   return (
     <div className="formatted-text">
@@ -250,6 +251,10 @@ function RenderBlock({ block }: { block: Block }) {
         </ol>
       );
     case "code":
+      if (isLiveHtmlBlock(block))
+        return (
+          <LiveHtml html={c.html ?? ""} title={c.title || "Conteúdo ao vivo"} />
+        );
       return (
         <figure className="code-block">
           {c.language && <figcaption>{c.language}</figcaption>}
@@ -296,10 +301,15 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
         .map((b) => (
           <section
             key={b.id}
+            id={isLiveHtmlBlock(b) ? `conteudo-${b.id}` : undefined}
+            tabIndex={isLiveHtmlBlock(b) ? -1 : undefined}
             className={`content-block block-${b.block_type} width-${b.content.width || "normal"} align-${b.content.align || "left"} space-${b.content.spacing || "medium"}`}
           >
             {b.content.title && b.block_type !== "metric" && (
               <h2>{b.content.title}</h2>
+            )}
+            {isLiveHtmlBlock(b) && !b.content.title && (
+              <h2>Conteúdo ao vivo</h2>
             )}
             <RenderBlock block={b} />
           </section>

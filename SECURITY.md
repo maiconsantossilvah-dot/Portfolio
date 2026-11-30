@@ -52,6 +52,8 @@ O React renderiza conteúdo como texto. Não há `dangerouslySetInnerHTML`. Text
 
 Demos externas são carregadas somente após ação do visitante, em iframe sem permissões de sandbox, sem scripts e sem `allow-same-origin`, com `referrerpolicy=no-referrer`. URLs da própria aplicação e da origem Supabase não são incorporadas. Há link externo com `noopener noreferrer`. Não removemos nem contornamos CSP/X-Frame-Options. A aplicação não envia sua sessão ou tokens ao destino.
 
+O bloco Conteúdo ao vivo filtra HTML com DOMPurify antes de montar um documento `srcdoc`. O iframe tem origem opaca, `sandbox=""`, política sem referenciador e CSP própria que restringe scripts, conexões, formulários e documentos incorporados. CSS local do trecho é permitido. Imagens e mídia HTTPS podem ser requisitadas pelo navegador após o visitante abrir a visualização. O HTML armazenado segue a visibilidade do projeto. Use apenas conteúdo autorizado para publicação.
+
 A CSP em meta restringe scripts e conexões, mas permite estilos inline necessários ao layout, imagens/vídeos HTTPS e frames externos autorizados. Em desenvolvimento permite o HMR local. GitHub Pages não oferece configuração arbitrária de cabeçalhos de resposta; a meta não fornece `frame-ancestors`, X-Frame-Options, HSTS próprio ou proteção de framing da página inteira. O iframe sandbox protege as demonstrações, não transforma o host estático em um backend seguro por cookies.
 
 ## Backups e segredos
