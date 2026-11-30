@@ -14,6 +14,7 @@ export default function LiveHtml({
   const [document, setDocument] = useState<{
     html: string;
     srcDoc: string;
+    allowAutoplay: boolean;
   } | null>(null);
   const [mode, setMode] = useState<"wide" | "mobile">("wide");
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,7 @@ export default function LiveHtml({
     setLoading(true);
     try {
       const { makeLiveHtmlDocument } = await import("../../lib/liveHtml");
-      setDocument({ html, srcDoc: makeLiveHtmlDocument(html) });
+      setDocument({ html, ...makeLiveHtmlDocument(html) });
     } catch {
       setDocument(null);
       setError(true);
@@ -98,8 +99,10 @@ export default function LiveHtml({
             <iframe
               className={`live-html-frame ${mode === "mobile" ? "live-html-mobile" : ""}`}
               title={title}
+              // HTML sandbox couples autoplay to allow-scripts. The srcdoc CSP still blocks all scripts.
+              sandbox={document.allowAutoplay ? "allow-scripts" : ""}
+              allow={document.allowAutoplay ? "autoplay *" : undefined}
               srcDoc={document.srcDoc}
-              sandbox=""
               referrerPolicy="no-referrer"
             />
           </>

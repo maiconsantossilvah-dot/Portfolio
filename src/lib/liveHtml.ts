@@ -96,6 +96,7 @@ const attributes = [
   "height",
   "loading",
   "decoding",
+  "autoplay",
   "controls",
   "loop",
   "muted",
@@ -166,9 +167,27 @@ export function makeLiveHtmlDocument(html: string) {
       anchor.setAttribute("href", `about:srcdoc${target}`);
     else anchor.removeAttribute("href");
   }
+  const reduceMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  let allowAutoplay = false;
   for (const media of clean.querySelectorAll("video, audio")) {
-    media.setAttribute("controls", "");
-    media.setAttribute("preload", "metadata");
+    const mutedAutoplay =
+      !reduceMotion &&
+      media.localName === "video" &&
+      media.hasAttribute("autoplay") &&
+      media.hasAttribute("muted");
+
+    if (mutedAutoplay) {
+      media.setAttribute("playsinline", "");
+      allowAutoplay = true;
+    } else {
+      media.removeAttribute("autoplay");
+      media.setAttribute("controls", "");
+    }
+
+    if (!media.hasAttribute("preload"))
+      media.setAttribute("preload", "metadata");
   }
   if (
     !body.textContent?.trim() &&
@@ -193,5 +212,5 @@ export function makeLiveHtmlDocument(html: string) {
     "html { color-scheme: light; } body { margin: 0; overflow-wrap: anywhere; } :where(img, video) { max-width: 100%; }";
   head.prepend(csp, referrer, viewport, defaults);
   if (!clean.getAttribute("lang")) clean.setAttribute("lang", "pt-BR");
-  return `<!doctype html>\n${clean.outerHTML}`;
+  return { srcDoc: `<!doctype html>\n${clean.outerHTML}`, allowAutoplay };
 }
